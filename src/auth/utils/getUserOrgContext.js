@@ -1,4 +1,3 @@
-const AppError = require("../../common/errors/app-error");
 const { AppDataSource } = require("../../config/data-source");
 
 async function getUserOrgContext(userId) {
@@ -9,11 +8,10 @@ async function getUserOrgContext(userId) {
   });
 
   if (!member) {
-    throw new AppError(
-      "User is not part of any organization",
-      "AUTH_NO_ORGANIZATION",
-      403,
-    );
+    return {
+      orgId: null,
+      role: null,
+    };
   }
 
   return {

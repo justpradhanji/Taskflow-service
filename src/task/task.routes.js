@@ -1,6 +1,9 @@
 const taskControllers = require("./controller");
+const { requireOrgContext } = require("../common/hooks/validateUser");
 
 async function taskRoutes(fastify, options) {
+  fastify.addHook("preHandler", requireOrgContext);
+
   fastify.route({
     method: "POST",
     url: "/",

@@ -1,6 +1,9 @@
 const commentControllers = require("./controller");
+const { requireOrgContext } = require("../common/hooks/validateUser");
 
 async function commentRoutes(fastify, options) {
+  fastify.addHook("preHandler", requireOrgContext);
+
   fastify.route({
     method: "POST",
     url: "/:taskId/comments",

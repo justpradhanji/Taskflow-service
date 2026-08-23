@@ -1,5 +1,4 @@
 const AppError = require("../errors/app-error");
-const { AppDataSource } = require("../../config/data-source");
 const { verifyAccessToken } = require("../../auth/utils/token.utils");
 
 const publicRoutes = [
@@ -54,17 +53,13 @@ async function validateUser(request, reply) {
     );
 
   request.authUser = { id: decoded.userId };
-  request.orgId = decoded.orgId;
-  request.orgRole = decoded.role;
+  request.orgId = decoded.orgId || null;
+  request.orgRole = decoded.role || null;
 }
 
-async function requireOrgAdmin(request, reply) {
-  if (request.orgRole !== "org_admin") {
-    throw new AppError(
-      "Admin access required for this operation",
-      "FORBIDDEN_ADMIN_ONLY",
-      403,
-    );
+async function requireOrgContext(request, reply) {
+  if (!request.orgId) {
+    throw new AppError("No organization context", "NO_ORGANIZATION", 403);
   }
 }
 
@@ -80,5 +75,6 @@ async function requireOrgAdmin(request, reply) {
 
 module.exports = {
   validateUser,
+  requireOrgContext,
   requireOrgAdmin,
 };

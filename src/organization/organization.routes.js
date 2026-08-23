@@ -1,28 +1,14 @@
 const orgControllers = require("./controller");
-const { requireOrgAdmin } = require("../common/hooks/validateUser");
+const {
+  requireOrgContext,
+  requireOrgAdmin,
+} = require("../common/hooks/validateUser");
 
 async function organizationRoutes(fastify, options) {
   fastify.route({
     method: "POST",
-    url: "/",
-    schema: {
-      tags: ["Organizations"],
-      summary: "Create a new organization",
-      body: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string", minLength: 1 },
-        },
-      },
-    },
-    handler: orgControllers.createOrganizationController,
-  });
-
-  fastify.route({
-    method: "POST",
     url: "/members",
-    preHandler: requireOrgAdmin,
+    preHandler: [requireOrgContext, requireOrgAdmin],
     schema: {
       tags: ["Organizations"],
       summary: "Add a member to organization",
@@ -41,9 +27,10 @@ async function organizationRoutes(fastify, options) {
   fastify.route({
     method: "GET",
     url: "/members",
+    preHandler: requireOrgContext,
     schema: {
       tags: ["Organizations"],
-      summary: "List all members organization",
+      summary: "List all members in organization",
     },
     handler: orgControllers.listMembersController,
   });

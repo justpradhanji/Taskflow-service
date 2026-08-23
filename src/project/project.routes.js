@@ -1,8 +1,13 @@
 const projectControllers = require("./controller");
 const taskControllers = require("../task/controller");
-const { requireOrgAdmin } = require("../common/hooks/validateUser");
+const {
+  requireOrgContext,
+  requireOrgAdmin,
+} = require("../common/hooks/validateUser");
 
 async function projectRoutes(fastify, options) {
+  fastify.addHook("preHandler", requireOrgContext);
+
   fastify.route({
     method: "POST",
     url: "/",

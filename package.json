@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start:dev": "node --watch ./src/index.js",
+    "seed": "node ./src/scripts/seed.js",
     "migration:generate": "typeorm migration:generate -d ./src/config/data-source.js -o",
     "migration:run": "typeorm migration:run -d ./src/config/data-source.js",
     "migration:revert": "typeorm migration:revert -d ./src/config/data-source.js"
