@@ -6,6 +6,7 @@ const publicRoutes = [
   "/auth/login",
   "/auth/refresh",
   "/auth/logout",
+  "/",
 ];
 
 function validateAndReturnAuthHeader(headers) {
@@ -29,8 +30,9 @@ function validateAndReturnAuthHeader(headers) {
 
 async function validateUser(request, reply) {
   const { routeOptions, headers } = request;
+  const route = routeOptions?.url || request.url;
 
-  if (publicRoutes.includes(routeOptions.url)) return;
+  if (publicRoutes.includes(route) || route.startsWith("/docs")) return;
   const token = validateAndReturnAuthHeader(headers);
 
   let decoded;
