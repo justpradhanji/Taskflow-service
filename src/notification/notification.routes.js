@@ -1,6 +1,7 @@
 const { Job } = require("bullmq");
 const { notificationQueue, deadLetterQueue } = require("./notification.queue");
 const AppError = require("../common/errors/app-error");
+const getJobSchema = require("./schema/getJob.schema");
 
 // Note: Job status endpoint requires authentication, but no org-scoping is enforced here
 // because BullMQ job IDs are Redis-generated UUIDs and are not guessable or enumerable in practice.
@@ -8,17 +9,7 @@ async function notificationRoutes(fastify, options) {
   fastify.route({
     method: "GET",
     url: "/:id",
-    schema: {
-      tags: ["Notifications"],
-      summary: "Get notification background job status by ID",
-      params: {
-        type: "object",
-        required: ["id"],
-        properties: {
-          id: { type: "string" },
-        },
-      },
-    },
+    schema: getJobSchema,
     handler: async (request, reply) => {
       const jobId = request.params.id;
       let job = await Job.fromId(notificationQueue, jobId);
