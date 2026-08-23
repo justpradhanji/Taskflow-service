@@ -10,15 +10,13 @@ const {
 } = require("../utils/token.utils");
 
 async function loginUser({ email, password } = {}) {
-  if (!email || !password) {
-    throw new AppError("Missing required fields", "VALIDATION_ERROR", 400);
-  }
-
   const userRepo = AppDataSource.getRepository(User);
+  const sessionRepo = AppDataSource.getRepository(UserSession);
+
   const user = await userRepo.findOneBy({ email });
 
   const isPasswordValid = user
-    ? await bcrypt.compare(password, user.password_hash)
+    ? bcrypt.compare(password, user.password_hash)
     : false;
 
   if (!user || !isPasswordValid) {
@@ -33,7 +31,6 @@ async function loginUser({ email, password } = {}) {
   const refreshToken = generateRefreshToken();
   const token_hash = hashToken(refreshToken);
 
-  const sessionRepo = AppDataSource.getRepository(UserSession);
   const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
   const newSession = sessionRepo.create({

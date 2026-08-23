@@ -8,29 +8,26 @@ const {
 } = require("../utils/token.utils");
 
 async function refreshAccessToken({ refreshToken } = {}) {
-  if (!refreshToken) {
-    throw new AppError("Missing required fields", "VALIDATION_ERROR", 400);
-  }
+  const sessionRepo = AppDataSource.getRepository(UserSession);
 
   const tokenHash = hashToken(refreshToken);
-  const sessionRepo = AppDataSource.getRepository(UserSession);
 
   const session = await sessionRepo.findOne({
     where: { token_hash: tokenHash },
-    relations: ["user"],
+    relations: {
+      user: true,
+    },
   });
 
-  if (!session || session.revoked_at) {
+  if (!session || session.revoked_at)
     throw new AppError(
       "Invalid or revoked refresh token",
       "AUTH_INVALID_TOKEN",
       401,
     );
-  }
 
-  if (new Date(session.expires_at) < new Date()) {
+  if (new Date(session.expires_at) < new Date())
     throw new AppError("Refresh token expired", "AUTH_TOKEN_EXPIRED", 401);
-  }
 
   // Revoke current session
   session.revoked_at = new Date();

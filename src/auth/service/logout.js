@@ -4,16 +4,13 @@ const { UserSession } = require("../entity/user-session.entity");
 const { hashToken } = require("../utils/token.utils");
 
 async function logoutUser({ refreshToken } = {}) {
-  if (!refreshToken) {
-    throw new AppError("Missing required fields", "VALIDATION_ERROR", 400);
-  }
-
-  const tokenHash = hashToken(refreshToken);
   const sessionRepo = AppDataSource.getRepository(UserSession);
 
-  const session = await sessionRepo.findOneBy({ token_hash: tokenHash });
+  const tokenHash = hashToken(refreshToken);
 
-  if (!session || session.revoked_at) {
+  const currentSession = await sessionRepo.findOneBy({ token_hash: tokenHash });
+
+  if (!currentSession || currentSession.revoked_at) {
     throw new AppError(
       "Invalid or revoked refresh token",
       "AUTH_INVALID_TOKEN",
@@ -21,8 +18,8 @@ async function logoutUser({ refreshToken } = {}) {
     );
   }
 
-  session.revoked_at = new Date();
-  await sessionRepo.save(session);
+  currentSession.revoked_at = new Date();
+  await sessionRepo.save(currentSession);
 
   return { message: "Logged out successfully" };
 }
