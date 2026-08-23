@@ -6,6 +6,7 @@ const deleteTask = require("./deleteTask");
 const assignTask = require("./assignTask");
 const unassignTask = require("./unassignTask");
 const getDashboard = require("./getDashboard");
+const getOrgScopedTask = require("./getOrgScopedTask");
 
 module.exports = {
   createTask,
@@ -16,4 +17,5 @@ module.exports = {
   assignTask,
   unassignTask,
   getDashboard,
+  getOrgScopedTask,
 };
