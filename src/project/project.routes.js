@@ -4,6 +4,12 @@ const {
   requireOrgContext,
   requireOrgAdmin,
 } = require("../common/hooks/validateUser");
+const createProjectSchema = require("./schema/createProject.schema");
+const listProjectsSchema = require("./schema/listProjects.schema");
+const getProjectSchema = require("./schema/getProject.schema");
+const updateProjectSchema = require("./schema/updateProject.schema");
+const deleteProjectSchema = require("./schema/deleteProject.schema");
+const getDashboardSchema = require("./schema/getDashboard.schema");
 
 async function projectRoutes(fastify, options) {
   fastify.addHook("preHandler", requireOrgContext);
@@ -12,78 +18,28 @@ async function projectRoutes(fastify, options) {
     method: "POST",
     url: "/",
     preHandler: requireOrgAdmin,
-    schema: {
-      tags: ["Projects"],
-      summary: "Create a new project",
-      body: {
-        type: "object",
-        required: ["name"],
-        properties: {
-          name: { type: "string", minLength: 1 },
-          description: { type: "string", nullable: true },
-        },
-      },
-    },
+    schema: createProjectSchema,
     handler: projectControllers.createProjectController,
   });
 
   fastify.route({
     method: "GET",
     url: "/",
-    schema: {
-      tags: ["Projects"],
-      summary: "List all projects in caller's organization",
-      querystring: {
-        type: "object",
-        properties: {
-          page: { type: "integer", minimum: 1, default: 1 },
-          limit: { type: "integer", minimum: 1, maximum: 100, default: 20 },
-        },
-      },
-    },
+    schema: listProjectsSchema,
     handler: projectControllers.listProjectsController,
   });
 
   fastify.route({
     method: "GET",
     url: "/:id",
-    schema: {
-      tags: ["Projects"],
-      summary: "Get a project detail",
-
-      params: {
-        type: "object",
-        required: ["id"],
-        properties: {
-          id: { type: "string", format: "uuid" },
-        },
-      },
-    },
+    schema: getProjectSchema,
     handler: projectControllers.getProjectController,
   });
 
   fastify.route({
     method: "PATCH",
     url: "/:id",
-    schema: {
-      tags: ["Projects"],
-      summary: "Update a project by ID",
-
-      params: {
-        type: "object",
-        required: ["id"],
-        properties: {
-          id: { type: "string", format: "uuid" },
-        },
-      },
-      body: {
-        type: "object",
-        properties: {
-          name: { type: "string", minLength: 1 },
-          description: { type: "string", nullable: true },
-        },
-      },
-    },
+    schema: updateProjectSchema,
     handler: projectControllers.updateProjectController,
   });
 
@@ -91,36 +47,14 @@ async function projectRoutes(fastify, options) {
     method: "DELETE",
     url: "/:id",
     preHandler: requireOrgAdmin,
-    schema: {
-      tags: ["Projects"],
-      summary: "Soft-delete a project",
-
-      params: {
-        type: "object",
-        required: ["id"],
-        properties: {
-          id: { type: "string", format: "uuid" },
-        },
-      },
-    },
+    schema: deleteProjectSchema,
     handler: projectControllers.deleteProjectController,
   });
 
   fastify.route({
     method: "GET",
     url: "/:id/dashboard",
-    schema: {
-      tags: ["Projects", "Tasks"],
-      summary: "Get task metrics dashboard for a project",
-
-      params: {
-        type: "object",
-        required: ["id"],
-        properties: {
-          id: { type: "string", format: "uuid" },
-        },
-      },
-    },
+    schema: getDashboardSchema,
     handler: taskControllers.getDashboardController,
   });
 }
