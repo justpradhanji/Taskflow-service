@@ -34,8 +34,6 @@ async function validateUser(request, reply) {
   if (publicRoutes.includes(routeOptions.url)) return;
   const token = validateAndReturnAuthHeader(header);
 
-  const orgMemberRepo = AppDataSource.getRepository("OrgMember");
-
   let decoded;
   try {
     decoded = verifyAccessToken(token);
@@ -55,27 +53,19 @@ async function validateUser(request, reply) {
       401,
     );
 
-  const member = await orgMemberRepo.findOne({
-    where: { user_id: userId },
-  });
+  request.authUser = { id: decoded.userId };
+  request.orgId = decoded.orgId;
+  request.orgRole = decoded.role;
+}
 
-  const isCreateOrgRoute =
-    (request.url === "/organizations" ||
-      request.routerPath === "/organizations" ||
-      request.url.endsWith("/organizations")) &&
-    request.method === "POST";
-
-  if (!member && !isCreateOrgRoute) {
+async function requireOrgAdmin(request, reply) {
+  if (request.orgRole !== "org_admin") {
     throw new AppError(
-      "User does not belong to any organization",
-      "AUTH_NO_ORGANIZATION",
+      "Admin access required for this operation",
+      "FORBIDDEN_ADMIN_ONLY",
       403,
     );
   }
-
-  request.authUser = { id: userId };
-  request.orgId = member ? member.org_id : null;
-  request.orgRole = member ? member.role : null;
 }
 
 async function requireOrgAdmin(request, reply) {

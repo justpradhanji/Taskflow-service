@@ -6,6 +6,7 @@ const {
   generateRefreshToken,
   hashToken,
 } = require("../utils/token.utils");
+const { getUserOrgContext } = require("../utils/getUserOrgContext");
 
 async function refreshAccessToken({ refreshToken } = {}) {
   const sessionRepo = AppDataSource.getRepository(UserSession);
@@ -29,12 +30,14 @@ async function refreshAccessToken({ refreshToken } = {}) {
   if (new Date(session.expires_at) < new Date())
     throw new AppError("Refresh token expired", "AUTH_TOKEN_EXPIRED", 401);
 
+  const { orgId, role } = await getUserOrgContext(session.user.id);
+
   // Revoke current session
   session.revoked_at = new Date();
   await sessionRepo.save(session);
 
   // Generate new tokens
-  const newAccessToken = generateAccessToken(session.user.id);
+  const newAccessToken = generateAccessToken(session.user.id, orgId, role);
   const newRefreshToken = generateRefreshToken();
   const newTokenHash = hashToken(newRefreshToken);
 

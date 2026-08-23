@@ -1,9 +1,9 @@
 const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 
-function generateAccessToken(userId) {
+function generateAccessToken(userId, orgId, role) {
   const secret = process.env.JWT_ACCESS_SECRET;
-  return jwt.sign({ userId }, secret, { expiresIn: "15m" });
+  return jwt.sign({ userId, orgId, role }, secret, { expiresIn: "15m" });
 }
 
 function verifyAccessToken(token) {

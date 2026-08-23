@@ -8,6 +8,7 @@ const {
   generateRefreshToken,
   hashToken,
 } = require("../utils/token.utils");
+const { getUserOrgContext } = require("../utils/getUserOrgContext");
 
 async function loginUser({ email, password } = {}) {
   const userRepo = AppDataSource.getRepository(User);
@@ -16,7 +17,7 @@ async function loginUser({ email, password } = {}) {
   const user = await userRepo.findOneBy({ email });
 
   const isPasswordValid = user
-    ? bcrypt.compare(password, user.password_hash)
+    ? await bcrypt.compare(password, user.password_hash)
     : false;
 
   if (!user || !isPasswordValid) {
@@ -27,7 +28,9 @@ async function loginUser({ email, password } = {}) {
     );
   }
 
-  const accessToken = generateAccessToken(user.id);
+  const { orgId, role } = await getUserOrgContext(user.id);
+
+  const accessToken = generateAccessToken(user.id, orgId, role);
   const refreshToken = generateRefreshToken();
   const token_hash = hashToken(refreshToken);
 
