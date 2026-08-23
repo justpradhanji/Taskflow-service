@@ -8,10 +8,14 @@ const { AppDataSource } = require("./config/data-source");
 const { envToLogger } = require("./config/logger.config");
 const errorHandler = require("./common/plugins/error-handler");
 const authRoutes = require("./auth/auth.routes");
+const organizationRoutes = require("./organization/organization.routes");
+const projectRoutes = require("./project/project.routes");
+const taskRoutes = require("./task/task.routes");
 const {
   SWAGGER_CONFIGS,
   SWAGGER_UI_CONFIGS,
 } = require("./config/swagger.config");
+const { validateUser } = require("./common/hooks/validateUser");
 
 const fastify = Fastify({
   logger: envToLogger[process.env.NODE_ENV] || true,
@@ -23,8 +27,14 @@ fastify.setErrorHandler(errorHandler);
 fastify.register(fastifySwagger, SWAGGER_CONFIGS);
 fastify.register(fastifySwaggerUi, SWAGGER_UI_CONFIGS);
 
+//hooks
+fastify.addHook("onRequest", validateUser);
+
 // Routes
 fastify.register(authRoutes, { prefix: "/auth" });
+fastify.register(organizationRoutes, { prefix: "/organizations" });
+fastify.register(projectRoutes, { prefix: "/projects" });
+fastify.register(taskRoutes, { prefix: "/tasks" });
 
 const start = async () => {
   try {
