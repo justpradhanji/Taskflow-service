@@ -6,6 +6,7 @@ const { AppDataSource } = require("./config/data-source");
 const {
   processNotificationJob,
 } = require("./notification/notification.processor");
+const { deadLetterQueue } = require("./notification/notification.queue");
 
 console.log("Starting TaskFlow Background Worker Process...");
 
@@ -33,11 +34,35 @@ async function startWorker() {
       );
     });
 
-    worker.on("failed", (job, err) => {
+    worker.on("failed", async (job, err) => {
       console.error(
         `[WORKER] Job ${job ? job.id : "unknown"} failed with error:`,
         err.message,
       );
+
+      // If retry attempts are exhausted (attemptsMade >= attempts), forward to Dead-Letter Queue (DLQ)
+      const maxAttempts = job?.opts?.attempts || 3;
+      if (job && job.attemptsMade >= maxAttempts) {
+        try {
+          await deadLetterQueue.add("dead-letter-job", {
+            originalJobId: job.id,
+            queueName: job.queueName,
+            name: job.name,
+            data: job.data,
+            failedReason: err.message,
+            failedAt: new Date().toISOString(),
+            attemptsMade: job.attemptsMade,
+          });
+          console.log(
+            `[WORKER] Job ${job.id} exhausted ${job.attemptsMade} retries. Moved to Dead-Letter Queue (notifications-dlq).`,
+          );
+        } catch (dlqErr) {
+          console.error(
+            `[WORKER] Failed to move job ${job.id} to Dead-Letter Queue:`,
+            dlqErr,
+          );
+        }
+      }
     });
 
     const shutdown = async (signal) => {

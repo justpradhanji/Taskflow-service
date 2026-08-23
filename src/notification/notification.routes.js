@@ -1,5 +1,5 @@
 const { Job } = require("bullmq");
-const { notificationQueue } = require("./notification.queue");
+const { notificationQueue, deadLetterQueue } = require("./notification.queue");
 const AppError = require("../common/errors/app-error");
 
 // Note: Job status endpoint requires authentication, but no org-scoping is enforced here
@@ -21,13 +21,22 @@ async function notificationRoutes(fastify, options) {
     },
     handler: async (request, reply) => {
       const jobId = request.params.id;
-      const job = await Job.fromId(notificationQueue, jobId);
+      let job = await Job.fromId(notificationQueue, jobId);
+      let isDlq = false;
+
+      if (!job) {
+        // Check Dead-Letter Queue if not found in primary queue
+        job = await Job.fromId(deadLetterQueue, jobId);
+        if (job) {
+          isDlq = true;
+        }
+      }
 
       if (!job) {
         throw new AppError("Job not found", "JOB_NOT_FOUND", 404);
       }
 
-      const state = await job.getState();
+      const state = isDlq ? "failed" : await job.getState();
       const statusMap = {
         waiting: "pending",
         delayed: "pending",
@@ -40,10 +49,17 @@ async function notificationRoutes(fastify, options) {
       return reply.status(200).send({
         jobId: job.id,
         status,
-        data: job.data,
+        data: isDlq ? job.data.data || job.data : job.data,
         result: status === "completed" ? job.returnvalue || null : null,
-        failedReason: status === "failed" ? job.failedReason || null : null,
-        attemptsMade: job.attemptsMade,
+        failedReason:
+          status === "failed"
+            ? (isDlq
+                ? job.data.failedReason || job.failedReason
+                : job.failedReason) || null
+            : null,
+        attemptsMade: isDlq
+          ? job.data.attemptsMade || job.attemptsMade
+          : job.attemptsMade,
       });
     },
   });

@@ -20,7 +20,13 @@ const notificationQueue = new Queue("notifications", {
   },
 });
 
+// Explicit Dead-Letter Queue for storing failed jobs
+const deadLetterQueue = new Queue("notifications-dlq", {
+  connection,
+});
+
 module.exports = {
   notificationQueue,
+  deadLetterQueue,
   connection,
 };
