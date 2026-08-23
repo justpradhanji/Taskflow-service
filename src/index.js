@@ -2,9 +2,10 @@ require("reflect-metadata");
 require("dotenv").config();
 const Fastify = require("fastify");
 const { AppDataSource } = require("./config/data-source");
+const { envToLogger } = require("./config/logger.config");
 
 const fastify = Fastify({
-  logger: true,
+  logger: envToLogger[process.env.NODE_ENV] || true,
 });
 
 fastify.get("/", function (request, reply) {
