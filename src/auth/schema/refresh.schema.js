@@ -18,6 +18,6 @@ module.exports = {
         refreshToken: { type: "string" },
       },
     },
-    ...buildErrorResponses([400, 401]),
+    ...buildErrorResponses([400, 401, 429]),
   },
 };

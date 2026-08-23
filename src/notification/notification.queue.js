@@ -5,7 +5,7 @@ const Redis = require("ioredis");
 const connection = new Redis({
   host: process.env.REDIS_HOST || "localhost",
   port: process.env.REDIS_PORT,
-  maxRetriesPerRequest: null,
+  maxRetriesPerRequest: 3,
 });
 
 // Notification queue

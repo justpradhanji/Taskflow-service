@@ -3,8 +3,11 @@ const registerSchema = require("./schema/register.schema");
 const loginSchema = require("./schema/login.schema");
 const refreshSchema = require("./schema/refresh.schema");
 const logoutSchema = require("./schema/logout.schema");
+const rateLimitter = require("../common/plugins/rate-limitter");
 
 async function authRoutes(fastify, options) {
+  fastify.register(rateLimitter);
+
   fastify.route({
     method: "POST",
     url: "/register",

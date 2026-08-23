@@ -27,6 +27,6 @@ module.exports = {
         },
       },
     },
-    ...buildErrorResponses([400, 401]),
+    ...buildErrorResponses([400, 401, 429]),
   },
 };

@@ -22,6 +22,6 @@ module.exports = {
         created_at: { type: "string" },
       },
     },
-    ...buildErrorResponses([400, 409]),
+    ...buildErrorResponses([400, 409, 429]),
   },
 };
