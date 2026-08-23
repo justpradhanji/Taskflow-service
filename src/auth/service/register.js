@@ -4,10 +4,6 @@ const { AppDataSource } = require("../../config/data-source");
 const { User } = require("../../user/user.entity");
 
 async function registerUser({ name, email, password } = {}) {
-  if (!name || !email || !password) {
-    throw new AppError("Missing required fields", "VALIDATION_ERROR", 400);
-  }
-
   const userRepo = AppDataSource.getRepository(User);
   const existingUser = await userRepo.findOneBy({ email });
 
