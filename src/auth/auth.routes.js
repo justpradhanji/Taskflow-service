@@ -6,7 +6,7 @@ const logoutSchema = require("./schema/logout.schema");
 const rateLimitter = require("../common/plugins/rate-limitter");
 
 async function authRoutes(fastify, options) {
-  fastify.register(rateLimitter);
+  await fastify.register(rateLimitter);
 
   fastify.route({
     method: "POST",

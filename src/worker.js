@@ -44,15 +44,19 @@ async function startWorker() {
       const maxAttempts = job?.opts?.attempts || 3;
       if (job && job.attemptsMade >= maxAttempts) {
         try {
-          await deadLetterQueue.add("dead-letter-job", {
-            originalJobId: job.id,
-            queueName: job.queueName,
-            name: job.name,
-            data: job.data,
-            failedReason: err.message,
-            failedAt: new Date().toISOString(),
-            attemptsMade: job.attemptsMade,
-          });
+          await deadLetterQueue.add(
+            "dead-letter-job",
+            {
+              originalJobId: job.id,
+              queueName: job.queueName,
+              name: job.name,
+              data: job.data,
+              failedReason: err.message,
+              failedAt: new Date().toISOString(),
+              attemptsMade: job.attemptsMade,
+            },
+            { jobId: `dlq-${job.id}` },
+          );
           console.log(
             `[WORKER] Job ${job.id} exhausted ${job.attemptsMade} retries. Moved to Dead-Letter Queue (notifications-dlq).`,
           );

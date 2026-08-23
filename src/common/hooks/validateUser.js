@@ -29,10 +29,10 @@ function validateAndReturnAuthHeader(headers) {
 }
 
 async function validateUser(request, reply) {
-  const { routeOptions, headers } = request;
-  const route = routeOptions?.url || request.url;
+  const { headers } = request;
+  const rawUrl = request.raw?.url?.split("?")[0] || request.url;
 
-  if (publicRoutes.includes(route) || route.startsWith("/docs")) return;
+  if (publicRoutes.includes(rawUrl) || rawUrl.startsWith("/docs")) return;
   const token = validateAndReturnAuthHeader(headers);
 
   let decoded;

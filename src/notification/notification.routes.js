@@ -17,7 +17,9 @@ async function notificationRoutes(fastify, options) {
 
       if (!job) {
         // Check Dead-Letter Queue if not found in primary queue
-        job = await Job.fromId(deadLetterQueue, jobId);
+        job =
+          (await Job.fromId(deadLetterQueue, jobId)) ||
+          (await Job.fromId(deadLetterQueue, `dlq-${jobId}`));
         if (job) {
           isDlq = true;
         }
