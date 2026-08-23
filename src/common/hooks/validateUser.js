@@ -29,6 +29,7 @@ function validateAndReturnAuthHeader(headers) {
 }
 
 async function validateUser(request, reply) {
+  if (request.method === "OPTIONS") return;
   const { headers } = request;
   const rawUrl = request.raw?.url?.split("?")[0] || request.url;
 
