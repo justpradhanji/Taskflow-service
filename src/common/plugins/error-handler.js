@@ -17,6 +17,14 @@ function errorHandler(error, request, reply) {
     });
   }
 
+  if (error.statusCode && error.statusCode < 500) {
+    return reply.status(error.statusCode).send({
+      error: error.message,
+      code: error.code || "BAD_REQUEST",
+      details: error.details || {},
+    });
+  }
+
   request.log.error(error);
   return reply.status(500).send({
     error: "Internal server error",

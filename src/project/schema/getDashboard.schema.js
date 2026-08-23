@@ -16,16 +16,10 @@ module.exports = {
     200: {
       type: "object",
       properties: {
-        total_tasks: { type: "integer" },
-        by_status: {
-          type: "object",
-          properties: {
-            todo: { type: "integer" },
-            in_progress: { type: "integer" },
-            review: { type: "integer" },
-            done: { type: "integer" },
-          },
-        },
+        todo: { type: "integer" },
+        in_progress: { type: "integer" },
+        review: { type: "integer" },
+        done: { type: "integer" },
       },
     },
     ...buildErrorResponses([401, 403, 404]),
