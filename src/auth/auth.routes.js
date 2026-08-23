@@ -1,66 +1,35 @@
 const authControllers = require("./controller");
+const registerSchema = require("./schema/register.schema");
+const loginSchema = require("./schema/login.schema");
+const refreshSchema = require("./schema/refresh.schema");
+const logoutSchema = require("./schema/logout.schema");
 
 async function authRoutes(fastify, options) {
   fastify.route({
     method: "POST",
     url: "/register",
-    schema: {
-      body: {
-        type: "object",
-        required: ["email", "password", "name"],
-        properties: {
-          email: { type: "string", format: "email" },
-          password: { type: "string", minLength: 8 },
-          name: { type: "string", minLength: 1 },
-        },
-      },
-    },
+    schema: registerSchema,
     handler: authControllers.registerController,
   });
 
   fastify.route({
     method: "POST",
     url: "/login",
-    schema: {
-      body: {
-        type: "object",
-        required: ["email", "password"],
-        properties: {
-          email: { type: "string", format: "email" },
-          password: { type: "string", minLength: 1 },
-        },
-      },
-    },
+    schema: loginSchema,
     handler: authControllers.loginController,
   });
 
   fastify.route({
     method: "POST",
     url: "/refresh",
-    schema: {
-      body: {
-        type: "object",
-        required: ["refreshToken"],
-        properties: {
-          refreshToken: { type: "string", minLength: 1 },
-        },
-      },
-    },
+    schema: refreshSchema,
     handler: authControllers.refreshController,
   });
 
   fastify.route({
     method: "POST",
     url: "/logout",
-    schema: {
-      body: {
-        type: "object",
-        required: ["refreshToken"],
-        properties: {
-          refreshToken: { type: "string", minLength: 1 },
-        },
-      },
-    },
+    schema: logoutSchema,
     handler: authControllers.logoutController,
   });
 }
