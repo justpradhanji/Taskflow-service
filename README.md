@@ -72,31 +72,12 @@ PG_HOST=localhost npm run seed
 
 > **Seed script details:** The seed script (`src/scripts/seed.js`) populates 2 organizations (`Acme Corp`, `Stark Tech`), 5 users (`Alice Admin`, `Bob Member`, `Charlie Admin`, `David Member`, `Eve FreeUser`), and organization memberships with roles (`org_admin` / `member`), using default password `Password123!`.
 
-## Environment Variables
-
-| Variable            | Description                                                                 | Default / Example                  |
-| ------------------- | --------------------------------------------------------------------------- | ---------------------------------- |
-| `NODE_ENV`          | `DEV` or `PROD` — controls TypeORM query logging and Fastify logging        | `DEV`                              |
-| `PORT`              | Port the API listens on                                                     | `8080`                             |
-| `PG_HOST`           | Postgres host — `postgres` inside Docker, `localhost` for host-side tooling | `postgres`                         |
-| `PG_PORT`           | Postgres port                                                               | `5432`                             |
-| `PG_USER`           | Postgres username                                                           | `postgres`                         |
-| `PG_PASSWORD`       | Postgres password                                                           | `postgres`                         |
-| `PG_DB`             | Postgres database name                                                      | `taskflow_db`                      |
-| `REDIS_HOST`        | Redis host — `redis` inside Docker, `localhost` for host-side tooling       | `redis`                            |
-| `REDIS_PORT`        | Redis port                                                                  | `6379`                             |
-| `JWT_ACCESS_SECRET` | Signing secret for access tokens                                            | `your_super_secret_jwt_access_key` |
-
 ## API Documentation
 
 Once the API is running:
 
 - **Swagger UI:** [http://localhost:8080/docs](http://localhost:8080/docs) — browse and try every endpoint interactively. Protected routes show a lock icon; click **Authorize** and paste an access token (from `/auth/login`) to unlock "Try it out" on them.
 - **Postman collection:** import via **Import → Link**, using `http://localhost:8080/docs/json`. This is the raw OpenAPI spec — Postman converts it into a full collection with all routes, schemas, and auth pre-configured.
-
-## Running / Testing
-
-Automated test runners are not currently configured in `package.json`. End-to-end API verification and testing can be conducted using Swagger UI (`/docs`) or the imported OpenAPI spec in Postman.
 
 ## Job Status Endpoint
 
