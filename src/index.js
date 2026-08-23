@@ -12,6 +12,7 @@ const organizationRoutes = require("./organization/organization.routes");
 const projectRoutes = require("./project/project.routes");
 const taskRoutes = require("./task/task.routes");
 const commentRoutes = require("./comment/comment.routes");
+const notificationRoutes = require("./notification/notification.routes");
 const {
   SWAGGER_CONFIGS,
   SWAGGER_UI_CONFIGS,
@@ -37,6 +38,7 @@ fastify.register(organizationRoutes, { prefix: "/organizations" });
 fastify.register(projectRoutes, { prefix: "/projects" });
 fastify.register(taskRoutes, { prefix: "/tasks" });
 fastify.register(commentRoutes, { prefix: "/tasks" });
+fastify.register(notificationRoutes, { prefix: "/jobs" });
 
 const start = async () => {
   try {

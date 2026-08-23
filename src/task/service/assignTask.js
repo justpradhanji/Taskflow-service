@@ -1,5 +1,6 @@
 const { AppDataSource } = require("../../config/data-source");
 const AppError = require("../../common/errors/app-error");
+const { notificationQueue } = require("../../notification/notification.queue");
 
 async function assignTask(taskId, { user_id }, orgId) {
   const taskRepo = AppDataSource.getRepository("Task");
@@ -46,6 +47,13 @@ async function assignTask(taskId, { user_id }, orgId) {
       user_id: user_id,
     });
     assignment = await assignmentRepo.save(assignment);
+  }
+
+  // Add to notification Queue
+  try {
+    await notificationQueue.add("task-assigned", { taskId, userId: user_id });
+  } catch (err) {
+    console.error("Failed to enqueue notification job", err);
   }
 
   return assignment;
