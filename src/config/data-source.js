@@ -1,11 +1,9 @@
-require("reflect-metadata");
-require("dotenv").config();
 const { DataSource } = require("typeorm");
 
 const AppDataSource = new DataSource({
   type: "postgres",
   host: process.env.PG_HOST || "localhost",
-  port: parseInt(process.env.PG_PORT, 10),
+  port: process.env.PG_PORT,
   username: process.env.PG_USER,
   password: process.env.PG_PASSWORD,
   database: process.env.PG_DB,
