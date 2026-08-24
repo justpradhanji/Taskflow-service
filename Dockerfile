@@ -9,6 +9,5 @@ RUN npm install --omit=dev
 # Copy the rest of the source
 COPY . .
 
-EXPOSE 8080
 
-CMD ["node", "src/index.js"]
+CMD ["node", "src/index.js"]

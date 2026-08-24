@@ -33,6 +33,7 @@ const SWAGGER_CONFIGS = {
 
 const SWAGGER_UI_CONFIGS = {
   routePrefix: "/docs",
+  exposeRoute: true,
   uiConfig: {
     docExpansion: "list",
     deepLinking: false,
